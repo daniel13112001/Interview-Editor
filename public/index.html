@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Practice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Lobby ── -->
+  <div id="lobby">
+    <div class="card">
+      <h1>Interview Practice</h1>
+      <p>Collaborative mock interviews — no predefined structures, no test cases. Just a question and a blank editor.</p>
+
+      <div class="field">
+        <label for="sessionId">Session ID</label>
+        <input type="text" id="sessionId" placeholder="e.g. easy-session-42" autocomplete="off" spellcheck="false">
+        <small>You and your friend enter the same ID to share a session.</small>
+      </div>
+
+      <div class="field">
+        <label for="nameInput">Your Name</label>
+        <input type="text" id="nameInput" placeholder="e.g. Alice" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label>Your Role</label>
+        <div class="role-picker">
+          <label class="role-option">
+            <input type="radio" name="role" value="interviewee" checked>
+            <span>
+              <strong>Interviewee</strong>
+              <small>You write the code</small>
+            </span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="interviewer">
+            <span>
+              <strong>Interviewer</strong>
+              <small>You set the question</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <button id="joinBtn">Join Session</button>
+      <p id="lobbyError" class="error" hidden></p>
+    </div>
+  </div>
+
+  <!-- ── Main App ── -->
+  <div id="app" hidden>
+    <header>
+      <div class="header-left">
+        <span class="logo">Interview Practice</span>
+        <span id="sessionTag" class="tag mono"></span>
+        <span id="roleTag" class="tag"></span>
+      </div>
+      <div class="header-center">
+        <span id="peerStatus" class="peer-status">Waiting for partner...</span>
+      </div>
+      <div class="header-right">
+        <select id="langSelect" title="Language (display only — no execution)">
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="ruby">Ruby</option>
+          <option value="swift">Swift</option>
+          <option value="kotlin">Kotlin</option>
+          <option value="sql">SQL</option>
+        </select>
+        <button id="switchBtn" class="btn-secondary">⇄ Switch Roles</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left: Problem -->
+      <div class="panel" id="questionPanel">
+        <div class="panel-header">
+          <span class="panel-title">Problem</span>
+          <span id="questionHint" class="panel-hint"></span>
+        </div>
+        <textarea id="questionArea"
+          placeholder="Paste the problem statement here..."
+          spellcheck="true"></textarea>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider"></div>
+
+      <!-- Right: Code -->
+      <div class="panel" id="codePanel">
+        <div class="panel-header">
+          <span class="panel-title">Code</span>
+          <span id="codeHint" class="panel-hint"></span>
+        </div>
+        <textarea id="codeArea"
+          placeholder="Write your solution here..."
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

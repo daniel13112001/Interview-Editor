@@ -1,0 +1,363 @@
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base ── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Lobby ── */
+#lobby {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.card {
+  background: #252526;
+  border: 1px solid #3e3e42;
+  border-radius: 8px;
+  padding: 2rem;
+  width: 460px;
+  max-width: 95vw;
+}
+
+.card h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.4rem;
+}
+
+.card > p {
+  color: #9d9d9d;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-bottom: 1.75rem;
+}
+
+/* Fields */
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9d9d9d;
+  margin-bottom: 0.45rem;
+}
+
+.field small {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 0.35rem;
+}
+
+.field input[type="text"] {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: #3c3c3c;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #d4d4d4;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field input[type="text"]:focus {
+  border-color: #0078d4;
+}
+
+/* Role picker */
+.role-picker {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.role-option {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #3c3c3c;
+  border: 2px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+
+.role-option:has(input:checked) {
+  border-color: #0078d4;
+  background: #1a3a5c;
+}
+
+.role-option input[type="radio"] {
+  margin-top: 3px;
+  accent-color: #0078d4;
+  flex-shrink: 0;
+}
+
+.role-option strong {
+  display: block;
+  font-size: 0.875rem;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.role-option small {
+  font-size: 0.78rem;
+  color: #9d9d9d;
+  margin-top: 0;
+}
+
+/* Join button */
+#joinBtn {
+  width: 100%;
+  padding: 0.65rem;
+  background: #0078d4;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.25rem;
+  transition: background 0.15s;
+}
+
+#joinBtn:hover {
+  background: #106ebe;
+}
+
+.error {
+  color: #f48771;
+  font-size: 0.8rem;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  background: #252526;
+  border-bottom: 1px solid #3e3e42;
+  height: 44px;
+  flex-shrink: 0;
+  gap: 0.75rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.header-center {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  background: #3c3c3c;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  color: #9d9d9d;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.tag.interviewer {
+  background: #1a3a5c;
+  color: #4fc3f7;
+}
+
+.tag.interviewee {
+  background: #1e4d2f;
+  color: #81c784;
+}
+
+.peer-status {
+  font-size: 0.78rem;
+  color: #9d9d9d;
+}
+
+.peer-status.connected {
+  color: #81c784;
+}
+
+.peer-status.disconnected {
+  color: #f48771;
+}
+
+#langSelect {
+  padding: 0.28rem 0.5rem;
+  background: #3c3c3c;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #d4d4d4;
+  font-size: 0.78rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  padding: 0.28rem 0.7rem;
+  background: #3c3c3c;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #d4d4d4;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-secondary:hover {
+  background: #4a4a4a;
+  border-color: #0078d4;
+  color: #ffffff;
+}
+
+/* ── Workspace ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#questionPanel {
+  width: 38%;
+  min-width: 220px;
+}
+
+#codePanel {
+  flex: 1;
+}
+
+.divider {
+  width: 1px;
+  background: #3e3e42;
+  flex-shrink: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.75rem;
+  background: #2d2d2d;
+  border-bottom: 1px solid #3e3e42;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #858585;
+}
+
+.panel-hint {
+  font-size: 0.68rem;
+  color: #555;
+  font-style: italic;
+}
+
+/* ── Textareas ── */
+#questionArea,
+#codeArea {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 1rem;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  transition: background 0.15s;
+}
+
+#questionArea {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#codeArea {
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', 'Courier New', monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+#questionArea::placeholder,
+#codeArea::placeholder {
+  color: #454545;
+}
+
+/* Read-only state */
+#questionArea[readonly],
+#codeArea[readonly] {
+  background: #1a1a1a;
+  color: #aaaaaa;
+  cursor: default;
+}
