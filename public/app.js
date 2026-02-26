@@ -221,8 +221,11 @@ switchBtn.addEventListener('click', () => {
 
 // ── Run code ──
 runBtn.addEventListener('click', async () => {
-  const code = codeArea.value.trim();
-  if (!code) return;
+  const code = codeArea.value;
+  if (!code.trim()) {
+    outputContent.innerHTML = '<span class="out-empty">Nothing to run — write some code first.</span>';
+    return;
+  }
 
   runBtn.disabled = true;
   runBtn.textContent = '… Running';
