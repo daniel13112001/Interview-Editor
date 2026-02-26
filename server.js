@@ -2,12 +2,101 @@ const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
+const { exec } = require('child_process');
+const fs = require('fs');
+const os = require('os');
 
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.json({ limit: '1mb' }));
+
+// ── Language runners ──
+const RUNNERS = {
+  python:     { ext: 'py',    cmd: f => `python3 "${f}"` },
+  javascript: { ext: 'js',    cmd: f => `node "${f}"` },
+  go:         { ext: 'go',    cmd: f => `go run "${f}"` },
+  ruby:       { ext: 'rb',    cmd: f => `ruby "${f}"` },
+  swift:      { ext: 'swift', cmd: f => `swift "${f}"` },
+  cpp: {
+    ext: 'cpp',
+    compile: f => `g++ -o "${f}.out" "${f}"`,
+    cmd: f => `"${f}.out"`,
+    cleanup: f => { try { fs.unlinkSync(f + '.out'); } catch {} },
+  },
+  c: {
+    ext: 'c',
+    compile: f => `gcc -o "${f}.out" "${f}"`,
+    cmd: f => `"${f}.out"`,
+    cleanup: f => { try { fs.unlinkSync(f + '.out'); } catch {} },
+  },
+  java: { javaMode: true },
+};
+
+const TIMEOUT = 10_000;
+
+app.post('/run', (req, res) => {
+  const { code, language } = req.body;
+  if (!code || !code.trim()) {
+    return res.json({ stdout: '', stderr: 'Nothing to run.', exitCode: 1, ms: 0 });
+  }
+
+  const runner = RUNNERS[language];
+  if (!runner) {
+    return res.json({ stdout: '', stderr: `Execution not supported for ${language}.`, exitCode: 1, ms: 0 });
+  }
+
+  const start = Date.now();
+  const opts = { timeout: TIMEOUT, maxBuffer: 1024 * 1024 };
+
+  function respond(stdout, stderr, exitCode) {
+    res.json({ stdout: stdout || '', stderr: stderr || '', exitCode, ms: Date.now() - start });
+  }
+
+  // Java needs its own temp dir and the file must be named Main.java
+  if (runner.javaMode) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'iv_java_'));
+    const file = path.join(tmpDir, 'Main.java');
+    try { fs.writeFileSync(file, code); } catch (e) { return respond('', e.message, 1); }
+
+    exec(`javac "${file}"`, opts, (err, _, compileErr) => {
+      if (err) {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+        return respond('', compileErr || err.message, 1);
+      }
+      exec(`java -cp "${tmpDir}" Main`, opts, (err2, stdout, stderr) => {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+        respond(stdout, stderr, err2 ? (err2.code || 1) : 0);
+      });
+    });
+    return;
+  }
+
+  const file = path.join(os.tmpdir(), `iv_${Date.now()}_${Math.random().toString(36).slice(2)}.${runner.ext}`);
+  try { fs.writeFileSync(file, code); } catch (e) { return respond('', e.message, 1); }
+
+  function cleanup() {
+    try { fs.unlinkSync(file); } catch {}
+    runner.cleanup?.(file);
+  }
+
+  if (runner.compile) {
+    exec(runner.compile(file), opts, (compileErr, _, compileStderr) => {
+      if (compileErr) { cleanup(); return respond('', compileStderr || compileErr.message, 1); }
+      exec(runner.cmd(file), opts, (err, stdout, stderr) => {
+        cleanup();
+        respond(stdout, stderr, err ? (err.code || 1) : 0);
+      });
+    });
+  } else {
+    exec(runner.cmd(file), opts, (err, stdout, stderr) => {
+      cleanup();
+      respond(stdout, stderr, err ? (err.code || 1) : 0);
+    });
+  }
+});
 
 // sessions[sessionId] = { question, code, language, clients: Map<ws, {name, role}> }
 const sessions = new Map();
@@ -93,6 +182,18 @@ wss.on('connection', (ws) => {
         currentSession.language = msg.language;
         // Broadcast to everyone including sender (so their UI also updates if needed)
         broadcast(currentSession, { type: 'language_change', language: msg.language }, ws);
+        break;
+      }
+
+      case 'run_output': {
+        if (!currentSession) return;
+        broadcast(currentSession, {
+          type: 'run_output',
+          stdout: msg.stdout,
+          stderr: msg.stderr,
+          exitCode: msg.exitCode,
+          ms: msg.ms,
+        }, ws);
         break;
       }
 

@@ -95,11 +95,14 @@
       <!-- Divider -->
       <div class="divider"></div>
 
-      <!-- Right: Code -->
+      <!-- Right: Code + Output -->
       <div class="panel" id="codePanel">
         <div class="panel-header">
           <span class="panel-title">Code</span>
-          <span id="codeHint" class="panel-hint"></span>
+          <div class="panel-header-right">
+            <button id="runBtn" class="run-btn">&#9654; Run</button>
+            <span id="codeHint" class="panel-hint"></span>
+          </div>
         </div>
         <textarea id="codeArea"
           placeholder="Write your solution here..."
@@ -107,6 +110,16 @@
           autocorrect="off"
           autocapitalize="off"
           autocomplete="off"></textarea>
+
+        <!-- Output panel -->
+        <div id="outputPanel">
+          <div class="panel-header">
+            <span class="panel-title">Output</span>
+            <span id="outputMeta" class="panel-hint"></span>
+            <button id="clearOutputBtn" class="clear-btn">clear</button>
+          </div>
+          <pre id="outputContent"></pre>
+        </div>
       </div>
     </div>
   </div>

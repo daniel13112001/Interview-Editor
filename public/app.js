@@ -14,10 +14,14 @@ const peerStatus  = document.getElementById('peerStatus');
 const langSelect  = document.getElementById('langSelect');
 const switchBtn   = document.getElementById('switchBtn');
 
-const questionArea = document.getElementById('questionArea');
-const codeArea     = document.getElementById('codeArea');
-const questionHint = document.getElementById('questionHint');
-const codeHint     = document.getElementById('codeHint');
+const questionArea  = document.getElementById('questionArea');
+const codeArea      = document.getElementById('codeArea');
+const questionHint  = document.getElementById('questionHint');
+const codeHint      = document.getElementById('codeHint');
+const runBtn        = document.getElementById('runBtn');
+const outputContent = document.getElementById('outputContent');
+const outputMeta    = document.getElementById('outputMeta');
+const clearOutputBtn = document.getElementById('clearOutputBtn');
 
 // ── State ──
 let ws                 = null;
@@ -48,7 +52,7 @@ joinBtn.addEventListener('click', () => {
 
 function showError(msg) {
   lobbyError.textContent = msg;
-  lobbyError.hidden = false;
+  lobbyError.style.display = 'block';
   joinBtn.disabled = false;
   joinBtn.textContent = 'Join Session';
 }
@@ -61,8 +65,8 @@ function connect(sessionId, name, role) {
   ws.addEventListener('open', () => {
     send({ type: 'join', sessionId, name, role });
     // Switch to app view
-    lobby.hidden = true;
-    app.hidden = false;
+    lobby.style.display = 'none';
+    app.style.display = 'flex';
     sessionTag.textContent = sessionId;
     applyRole(role);
   });
@@ -125,6 +129,10 @@ function handleMessage(msg) {
     }
     case 'peer_left': {
       setPeerStatus(`${msg.name} left`, 'disconnected');
+      break;
+    }
+    case 'run_output': {
+      displayOutput(msg);
       break;
     }
   }
@@ -209,4 +217,66 @@ langSelect.addEventListener('change', () => {
 // ── Switch roles ──
 switchBtn.addEventListener('click', () => {
   send({ type: 'switch_roles' });
+});
+
+// ── Run code ──
+runBtn.addEventListener('click', async () => {
+  const code = codeArea.value.trim();
+  if (!code) return;
+
+  runBtn.disabled = true;
+  runBtn.textContent = '… Running';
+  outputContent.textContent = '';
+  outputMeta.textContent = 'running…';
+
+  try {
+    const res = await fetch('/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, language: langSelect.value }),
+    });
+    const result = await res.json();
+    displayOutput(result);
+    // Broadcast output to partner
+    send({ type: 'run_output', ...result });
+  } catch (err) {
+    outputContent.textContent = `Error: ${err.message}`;
+    outputMeta.textContent = '';
+  } finally {
+    runBtn.disabled = false;
+    runBtn.textContent = '▶ Run';
+  }
+});
+
+function displayOutput(result) {
+  outputContent.innerHTML = '';
+
+  if (result.stdout) {
+    const el = document.createElement('span');
+    el.className = 'out-stdout';
+    el.textContent = result.stdout;
+    outputContent.appendChild(el);
+  }
+  if (result.stderr) {
+    const el = document.createElement('span');
+    el.className = 'out-stderr';
+    el.textContent = result.stderr;
+    outputContent.appendChild(el);
+  }
+  if (!result.stdout && !result.stderr) {
+    const el = document.createElement('span');
+    el.className = 'out-empty';
+    el.textContent = '(no output)';
+    outputContent.appendChild(el);
+  }
+
+  const ok = result.exitCode === 0;
+  outputMeta.textContent = `${ok ? '✓' : '✗'} exit ${result.exitCode} · ${result.ms}ms`;
+  outputMeta.style.color = ok ? '#81c784' : '#f48771';
+}
+
+clearOutputBtn.addEventListener('click', () => {
+  outputContent.innerHTML = '';
+  outputMeta.textContent = '';
+  outputMeta.style.color = '';
 });
